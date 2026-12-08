@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.svg" width="72" height="72" alt="Dither Studio logo" />
+  <img src="public/banner.svg" width="100%" alt="A lit sphere and ring, dithered by Dither Studio" />
 </p>
 
 <h1 align="center">Dither Studio</h1>
@@ -20,7 +20,7 @@
 
 Dither Studio turns photos and video into 1-bit and limited-palette art. Pick an algorithm and a palette, tune the image, and export it. Everything runs in the browser tab: the dithering engine works on a Web Worker, so the interface stays responsive, even during video playback.
 
-| | |
+| Feature | Details |
 | --- | --- |
 | **Input** | Drag and drop, paste from the clipboard, or open a file. PNG, JPG, WebP, GIF, MP4, WebM, MOV. |
 | **Video** | Plays dithered frame by frame. Step frames with `,` and `.`. |
