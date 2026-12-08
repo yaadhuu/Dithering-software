@@ -112,7 +112,6 @@ export default function Studio() {
   const recCanvas = useRef<HTMLCanvasElement | null>(null)
   const exporting = useRef(false)
   const cancelExport = useRef(false)
-  const jobSeq = useRef(0)
   const frameBusy = useRef(false)
   const framePending = useRef(false)
 
@@ -144,27 +143,40 @@ export default function Studio() {
     }
   }, [])
 
-  // Image: regrab when the source or pixel size changes, re-dither when settings change. Latest job wins.
+  // Image: one job in flight at a time. Changes during a job mark it pending, so the newest
+  // settings render right after, and every finished frame is painted (live while dragging).
+  const imgBusy = useRef(false)
+  const imgPending = useRef(false)
+  const runImage = useCallback(async () => {
+    if (imgBusy.current) { imgPending.current = true; return }
+    imgBusy.current = true
+    try {
+      do {
+        imgPending.current = false
+        const img = srcData.current
+        if (!img || !ditherer.current || sourceRef.current?.kind !== "image") break
+        const t0 = performance.now()
+        const out = await ditherer.current.run(img, settingsRef.current)
+        paint(out)
+        setStats({ w: out.width, h: out.height, ms: Math.round(performance.now() - t0) })
+      } while (imgPending.current)
+    } catch (e) {
+      notify(`Processing failed: ${e instanceof Error ? e.message : e}`)
+    } finally {
+      imgBusy.current = false
+    }
+  }, [paint, notify])
+
   useEffect(() => {
     if (source?.kind !== "image") return
     const { w, h } = workSize(source, s.scale)
     srcData.current = grab(source.el, w, h, grabCanvas.current!)
-  }, [source, s.scale])
+    runImage()
+  }, [source, s.scale, runImage])
 
   useEffect(() => {
-    if (source?.kind !== "image" || !srcData.current || !ditherer.current) return
-    const id = ++jobSeq.current
-    const t0 = performance.now()
-    const img = srcData.current
-    const handle = window.setTimeout(() => {
-      ditherer.current!.run(img, s).then((out) => {
-        if (id !== jobSeq.current) return
-        paint(out)
-        setStats({ w: out.width, h: out.height, ms: Math.round(performance.now() - t0) })
-      }, (e) => notify(`Processing failed: ${e.message}`))
-    }, 0)
-    return () => window.clearTimeout(handle)
-  }, [source, s, paint, notify])
+    if (source?.kind === "image") runImage()
+  }, [s, source, runImage])
 
   // Video: dither each presented frame on the worker; drop frames while busy, keep the newest.
   const processFrame = useCallback(async () => {
@@ -476,9 +488,9 @@ export default function Studio() {
   const paletteId = PALETTES.find((p) => p.colors.join() === s.palette.join())?.id
 
   return (
-    <div className="flex h-dvh flex-col bg-bg text-fg">
+    <div className="flex min-h-dvh flex-col bg-bg text-fg lg:h-dvh lg:overflow-hidden">
       {/* Top bar */}
-      <header className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-2 sm:px-3">
+      <header className="relative flex h-14 shrink-0 items-center gap-1 border-b border-line px-2 sm:px-3">
         <Link href="/" className="flex min-h-11 items-center gap-2.5 px-2 text-[14px] font-semibold tracking-tight" aria-label="Dither Studio home">
           <Logo size={24} className="text-white [--logo-ink:#0c0c0d]" />
           <span className="hidden sm:inline">Dither Studio</span>
@@ -524,7 +536,7 @@ export default function Studio() {
         />
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[232px_minmax(0,1fr)_312px]">
+      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[232px_minmax(0,1fr)_312px] lg:grid-rows-[minmax(0,1fr)]">
         {/* Algorithms */}
         <nav aria-label="Algorithms" className="order-2 shrink-0 overflow-y-auto border-line lg:order-none lg:border-r">
           <div className="flex gap-1 overflow-x-auto p-2 lg:block lg:p-0 lg:py-2">
@@ -655,7 +667,7 @@ export default function Studio() {
         </main>
 
         {/* Controls */}
-        <aside aria-label="Settings" className="order-3 overflow-y-auto border-line lg:order-none lg:border-l">
+        <aside aria-label="Settings" className="relative order-3 overflow-y-auto border-line lg:order-none lg:border-l">
           <Section title="Presets">
             <div className="flex flex-wrap gap-1.5">
               {PRESETS.map((p) => (

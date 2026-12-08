@@ -65,7 +65,7 @@ export function Slider({
 
 export function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center justify-between text-[13px] text-fg">
+    <label className="relative flex min-h-11 cursor-pointer items-center justify-between text-[13px] text-fg">
       {label}
       <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span
