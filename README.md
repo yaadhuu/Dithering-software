@@ -2,7 +2,7 @@
 
 Dither images and video in the browser. 21 algorithms, curated and custom palettes, before/after compare, and export to PNG, SVG, GIF and WebM. Nothing is uploaded: all processing runs on your device, on a Web Worker.
 
-Live: https://ditherstudio.vercel.app
+Live: https://ditherstudio-app.vercel.app
 
 ## Features
 

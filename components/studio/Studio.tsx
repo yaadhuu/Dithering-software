@@ -48,6 +48,8 @@ export default function Studio() {
 
   const set = useCallback((patch: Partial<Settings>, commit = true) => {
     setHist((h) => {
+      const same = (Object.keys(patch) as (keyof Settings)[]).every((k) => JSON.stringify(h.present[k]) === JSON.stringify(patch[k]))
+      if (same && committed.current === h.present) return h
       const present = { ...h.present, ...patch }
       if (!commit) return { ...h, present }
       const prev = committed.current

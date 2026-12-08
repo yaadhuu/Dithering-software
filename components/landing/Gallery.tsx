@@ -25,7 +25,7 @@ export function Gallery() {
         drawScene(sctx, W, H, 0.6)
         const base = sctx.getImageData(0, 0, W, H)
         const canvases = [...el.querySelectorAll("canvas")]
-        const idle = (cb: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(cb) : setTimeout(cb, 16))
+        const idle = (cb: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(cb, { timeout: 60 }) : setTimeout(cb, 16))
         const next = (i: number) => {
           if (cancelled || i >= canvases.length) return
           const a = ALGORITHMS[i]

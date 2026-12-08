@@ -6,7 +6,7 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" })
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ditherstudio.vercel.app"),
+  metadataBase: new URL("https://ditherstudio-app.vercel.app"),
   title: { default: "Dither Studio: dither images and video in your browser", template: "%s · Dither Studio" },
   description:
     "A fast, private dithering studio. 21 algorithms, real palettes, before/after compare, and export to PNG, SVG, GIF and WebM. Images and video never leave your device.",
