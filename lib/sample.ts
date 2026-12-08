@@ -1,5 +1,6 @@
 /** Procedural sample scene: a lit sphere, rings and a soft horizon. Rich gradients that dither well. */
-export function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, t = 0) {
+/** `light` (0..1 in each axis) overrides the orbiting light, e.g. to follow the pointer. */
+export function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, t = 0, light?: { x: number; y: number }) {
   const sky = ctx.createLinearGradient(0, 0, 0, h)
   sky.addColorStop(0, "#1d2b3a")
   sky.addColorStop(0.55, "#d98a5b")
@@ -28,7 +29,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, t
   // Sphere, lit from a light that orbits slowly.
   const cx = w * 0.42, cy = h * 0.52, r = m * 0.3
   const la = t * 0.6
-  const lx = cx + Math.cos(la) * r * 0.55, ly = cy - r * 0.45 + Math.sin(la) * r * 0.15
+  let lx = cx + Math.cos(la) * r * 0.55, ly = cy - r * 0.45 + Math.sin(la) * r * 0.15
+  if (light) {
+    // Clamp the highlight inside the sphere so it always reads as lighting.
+    const dx = light.x * w - cx, dy = light.y * h - cy
+    const k = Math.min(1, (r * 0.8) / (Math.hypot(dx, dy) || 1))
+    lx = cx + dx * k
+    ly = cy + dy * k
+  }
   ctx.fillStyle = "rgba(0,0,0,0.35)"
   ctx.beginPath()
   ctx.ellipse(cx + r * 0.15, gy + r * 0.08, r * 1.05, r * 0.16, 0, 0, Math.PI * 2)
