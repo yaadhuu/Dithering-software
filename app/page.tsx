@@ -61,7 +61,7 @@ export default function Home() {
 
           <div className="rise mt-20" style={{ animationDelay: "300ms" }}>
             <Hero />
-            <p className="mt-4 font-mono text-[11px] tracking-[0.12em] text-lux-mute/80 uppercase">Move across the image to light it. The lens shows the original.</p>
+            <p className="mt-4 font-mono text-[11px] tracking-[0.12em] text-lux-mute/80 uppercase">Move across the image to relight it. Drop in your own to try it.</p>
           </div>
         </section>
 
